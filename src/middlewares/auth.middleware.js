@@ -1,0 +1,67 @@
+const jwt = require('jsonwebtoken')
+
+
+async function authArtist(req, res, next) {
+
+    const token = req.cookies.token
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Unauthorized"
+        })
+    }
+
+    try {
+
+        const decoded = jwt.verify(token, process.env.JWT_TOKEN)  //token hamara id se and role se bana hai toh we can taken role from every auth request
+
+        if (decoded.role !== "artist") {
+            return res.status(403).json({
+                message: "You don't have access"
+            })
+        }
+
+        req.user = decoded //we creating new property req.user and it's value is decoded 
+
+        next() //further programme run hoga ( like multer is next)
+
+    } catch (err) {
+        console.log(err)
+        return res.status(401).json({
+            message: "Unauthrized"
+        })
+    }
+
+}
+
+async function authUser(req, res, next) {
+    const token = req.cookies.token
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Unauthorized"
+        })
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_TOKEN)
+
+        if (decoded.role !== "user") {
+            return res.status(403).json({
+                message: "You don't have access"
+            })
+        }
+
+        req.user = decoded
+
+        next()
+
+    } catch (err) {
+        console.log(err)
+        return res.status(401).json({
+            message: "Unauthorized"
+        })
+    }
+}
+  
+module.exports = { authArtist , authUser} //middleware can be optimize using radis 
